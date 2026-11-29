@@ -5,6 +5,9 @@ Reads every \\patterntab[key]{degrees} in patterns/*.tex and writes a TikZ tab
 to patterns/tabs/<pattern>-<n>.tex, plus patterns/tabs/list.tex (all patterns,
 used by patternbook.tex). Degrees: [#|b]N with ' (octave up) or , (octave down);
 | is a bar line. Default reference key: G (1 = G on the 3rd string, open/fret 0).
+Chords above the tab: a token [ii-7] (Roman numeral and quality in ASCII: -7, 7, maj7,
+h7 = half-diminished, o7, 7b9, 6, ...) before the note where the chord starts; the chord
+name in the tab's key is printed under it.
 Optional explicit string per note: 1,@6 = degree 1, octave down, on the 6th (low E) string;
 give it for every note of a line or for none. '' and ,, are two octaves up/down.
 Fingering (without @): the lowest position from the 2nd fret up (4-fret box, one-fret stretch) that plays
@@ -25,10 +28,36 @@ def tonic(key):
     m = 48 + pc
     return m + 12 if m < 52 else m       # 1 between E3 and D#4
 
+CHORD = re.compile(r"\[([b#]?)([ivIV]+)([^\]]*)\]$")
+ROMAN = {"i": 1, "ii": 2, "iii": 3, "iv": 4, "v": 5, "vi": 6, "vii": 7}
+LETTERS = "CDEFGAB"
+
+def quality(q):
+    """Chord quality in ASCII (-7, 7, maj7, h7, o7, 7b9, 6, ...) as TeX."""
+    for a, b in [("maj", r"\Delta"), ("o", r"\circ"), ("h", r"\text{\o}"),
+                 ("b", r"\flat "), ("#", r"\sharp ")]:
+        q = q.replace(a, b)
+    return q
+
+def chord_label(acc, rn, q, key):
+    """[ii-7] -> Roman numeral (\ch) and the chord name in the tab's key (e.g. A-7)."""
+    deg = ROMAN[rn.lower()]
+    k = LETTERS.index(key[0]); letter = LETTERS[(k + deg - 1) % 7]
+    pc = (PC[key[0]] + key[1:].count('#') - key[1:].count('b') + MAJOR[deg - 1]
+          + acc.count('#') - acc.count('b')) % 12
+    diff = (pc - PC[letter] + 6) % 12 - 6
+    name = letter + {-2: r"$\flat\flat$", -1: r"$\flat$", 0: "", 1: r"$\sharp$", 2: r"$\sharp\sharp$"}[diff]
+    roman = (r"\flat " if acc == "b" else r"\sharp " if acc == "#" else "") + rn
+    tq = quality(q)
+    return (rf"{{\renewcommand{{\chsize}}{{\scriptsize}}\ch{{{roman}}}{{{tq}}}}}",
+            rf"{{\scriptsize\color{{black!55}}{name}$^{{{tq}}}$}}")
+
 def parse(line, key):
     out = []
     for t in line.split():
         if t == "|": out.append("|"); continue
+        c = CHORD.match(t)
+        if c: out.append(("chord",) + chord_label(*c.groups(), key)); continue
         a, n, o, st = TOK.match(t).groups()
         midi = tonic(key) + MAJOR[int(n)-1] + a.count('#') - a.count('b') \
                + 12 * (o.count("'") - o.count(","))
@@ -59,9 +88,11 @@ def finger(notes):
     raise ValueError("cannot finger %r" % pitches)
 
 def tikz(line, key):
-    notes = parse(line, key); pos = iter(finger(notes)); x = 0.6; items = []
+    notes = parse(line, key)
+    pos = iter(finger([n for n in notes if n == "|" or n[0] != "chord"])); x = 0.6; items = []
     for n in notes:
         if n == "|": items.append(("bar", x)); x += 0.5; continue
+        if n[0] == "chord": items.append(("chord", x, n[1], n[2])); continue
         s, f = next(pos); items.append(("note", x, s, f, n[1])); x += 0.8
     w = x + 0.1
     t = [r"\begin{tikzpicture}[x=1cm,y=0.28cm]"]
@@ -71,6 +102,9 @@ def tikz(line, key):
     t.append(r"\draw[black!60] (0,0) -- (0,-5);" + rf"\draw[black!60] ({w:.2f},0) -- ({w:.2f},-5);")
     for it in items:
         if it[0] == "bar": t.append(rf"\draw[black!60] ({it[1]:.2f},0) -- ({it[1]:.2f},-5);")
+        elif it[0] == "chord":
+            t.append(rf"\node[anchor=south west,inner sep=0] at ({it[1] - 0.2:.2f},2.7) {{{it[2]}}};")
+            t.append(rf"\node[anchor=south west,inner sep=0] at ({it[1] - 0.2:.2f},0.8) {{{it[3]}}};")
         else:
             _, xx, s, f, lab = it
             t.append(rf"\node[fill=white,inner sep=1pt,font=\footnotesize\bfseries] at ({xx:.2f},{-s}) {{{f}}};")

@@ -40,7 +40,7 @@ def quality(q):
     return q
 
 def chord_label(acc, rn, q, key):
-    """[ii-7] -> Roman numeral (\ch) and the chord name in the tab's key (e.g. A-7)."""
+    r"""[ii-7] -> Roman numeral (\ch) and the chord name in the tab's key (e.g. A-7)."""
     deg = ROMAN[rn.lower()]
     k = LETTERS.index(key[0]); letter = LETTERS[(k + deg - 1) % 7]
     pc = (PC[key[0]] + key[1:].count('#') - key[1:].count('b') + MAJOR[deg - 1]

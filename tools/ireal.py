@@ -1,7 +1,7 @@
 """Shared iReal Pro generator.
 
-Each tune has tunes/<name>/ireal.py with its chord data and the list of
-iReal exercises it wants; it calls build(). Output:
+Called by tools/form_ireal.py, which reads the chords from each tune's form.tex.
+Output:
   ireal/<Title> - <exercise label>.html   one chart per exercise (irealbook://)
   ireal/<Title> - Exercises.html          playlist of those charts (irealb://)
   tunes/<name>/ireal-files.tex            LaTeX box listing the files
@@ -41,7 +41,8 @@ def progression(key, bars, sections):
     """sections: list of (label, n_bars), e.g. [("A",16),("B",16)]"""
     b = [bar(key, x) for x in bars]; out = []; i = 0
     for lab, n in sections:
-        out.append("[*" + lab + "|".join(b[i:i+n]) + "]"); i += n
+        mark = "*" + lab if lab else ""
+        out.append("[" + mark + "|".join(b[i:i+n]) + "]"); i += n
     p = "".join(out)
     return "[T44" + p[1:-1] + " Z"
 
@@ -71,14 +72,15 @@ def _page(title, desc, url, label):
 def _tex(s):
     return s.replace("&", r"\&").replace("#", r"\#").replace("_", r"\_")
 
-def build(tune_dir, title, composer, style, key, main, alt, sections, exercises):
+def build(tune_dir, title, composer, style, key, main, alt, sections, exercises, ireal_key=None):
     out = os.path.join(ROOT, "ireal"); os.makedirs(out, exist_ok=True)
     alt_bars = [alt.get(i+1, main[i]) for i in range(len(main))]
     charts, items = [], []
     for ex in exercises:
         label, desc, which, k = EXERCISES[ex]
-        k = k or key
-        prog = progression(k, main if which == "main" else alt_bars, sections)
+        prog = progression(k or key, main if which == "main" else alt_bars, sections)
+        minor = "-" if (ireal_key or "").endswith("-") else ""
+        k = (k + minor) if k else (ireal_key or key)
         name = f"{title} ({label})"
         fname = f"{title} - {label}.html"
         url = "irealbook://" + urllib.parse.quote(

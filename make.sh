@@ -5,10 +5,9 @@ H=$(git rev-parse --short HEAD 2>/dev/null || echo nogit)
 D=$(git diff --quiet HEAD -- . ':!backup' 2>/dev/null && echo "" || echo "+")
 printf '\\newcommand{\\docversion}{%s%s (%s)}\n\\newcommand{\\docdate}{%s}\n' \
   "$N" "$D" "$H" "$(date +%Y-%m-%d)" > version.tex
-# iReal Pro files (ireal/*.html) and the per-tune box, one generator per tune
-for g in tunes/*/ireal.py; do
-  [ -e "$g" ] && { python3 "$g" > /dev/null || { echo "Error in $g"; exit 1; }; }
-done
+# iReal Pro files (ireal/*.html) and the per-tune box, derived from each tune's form.tex
+rm -f ireal/*.html
+python3 tools/form_ireal.py > /dev/null || { echo "Error in tools/form_ireal.py"; exit 1; }
 
 # Tune sections (number notation with rhythm) from tunes/*/tune.ly, with LilyPond
 if command -v lilypond > /dev/null; then

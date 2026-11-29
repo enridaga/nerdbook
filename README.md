@@ -32,10 +32,10 @@ tunes/<name>/        one folder per tune
   tune.tex           \tune{Title}{Authors}{Year}{Keys}{Form} + list of parts
   form.tex           the form grid
   study.tex  patterns.tex  practice.tex  history.tex  recordings.tex
-  ireal.py           chords for iReal Pro + chosen iReal exercises
 exercises/           shared exercises, picked per tune with \exercise{<id>}
 patterns/            shared patterns, picked per tune with \pattern[bars]{<id>}
-tools/               ireal.py (iReal), tabs.py (guitar tabs), site.py (website)
+tools/               form_ireal.py + ireal.py (iReal Pro charts from the form),
+                     tabs.py (guitar tabs), site.py (website)
 legend.tex           notation legend
 jazzmacros.sty       all macros
 ```
@@ -44,7 +44,9 @@ jazzmacros.sty       all macros
 
 1. Create `tunes/<name>/` with `tune.tex` and `form.tex` (copy an existing tune).
 2. Add `\tuneinclude{<name>}` to `tunes.tex`.
-3. Optional: other parts, and `ireal.py` for iReal Pro charts.
+3. Optional: other parts. The iReal Pro charts are generated from `form.tex`
+   (main changes; with a grey `\alt` row also the alternative changes). Optional
+   comment in `tune.tex`: `% ireal-style: Ballad` (default Medium Swing).
 4. Optional: `tune.ly`, the tune in LilyPond (ordinary pitches, with `tonic`, `melody`
    and `harmony`; copy `tunes/rifftide/tune.ly`), and `\tunescore` in `tune.tex`.
    `make.sh` renders it as the **Tune** section: scale degrees with rhythm, chords as

@@ -138,6 +138,7 @@
 % Bibliographic sources inside boxes:
 % \sources{\src{Wikipedia}{https://...}; \src{...}{...}}
 \RequirePackage[hidelinks]{hyperref}
+\RequirePackage{xurl}  % long URLs in footnotes break at any character
 \newcommand{\src}[2]{\href{#2}{#1}\footnote{\url{#2}}}
 \newcommand{\sources}[1]{\par\smallskip{\footnotesize\textit{Sources:} #1}}
 

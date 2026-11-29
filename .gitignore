@@ -51,3 +51,6 @@ site/
 # Third-party lead sheets and lesson handouts: kept locally, never published
 tunes/*/*score.pdf
 tunes/*/handout*.jpg
+
+# iReal Pro charts, generated from the forms by tools/form_ireal.py
+ireal/

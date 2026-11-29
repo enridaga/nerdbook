@@ -49,7 +49,8 @@ def chord_label(acc, rn, q, key):
     name = letter + {-2: r"$\flat\flat$", -1: r"$\flat$", 0: "", 1: r"$\sharp$", 2: r"$\sharp\sharp$"}[diff]
     roman = (r"\flat " if acc == "b" else r"\sharp " if acc == "#" else "") + rn
     tq = quality(q)
-    return (rf"{{\renewcommand{{\chsize}}{{\scriptsize}}\ch{{{roman}}}{{{tq}}}}}",
+    rq = quality(q[1:] if q.startswith("-") else q)   # lower case numeral = minor: no minus sign
+    return (rf"{{\renewcommand{{\chsize}}{{\scriptsize}}\ch{{{roman}}}{{{rq}}}}}",
             rf"{{\scriptsize\color{{black!55}}{name}$^{{{tq}}}$}}")
 
 def parse(line, key):

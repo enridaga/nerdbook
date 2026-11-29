@@ -11,14 +11,14 @@
 \titleformat{\chapter}[hang]{\normalfont\huge\bfseries}{\thechapter}{0.6em}{}
 \titlespacing*{\chapter}{0pt}{0pt}{10pt}
 
-% Chords: \ch{ii}{-7}  \ch{V}{7}  \ch{I}{\Delta7}
+% Chords: \ch{ii}{7}  \ch{V}{7}  \ch{I}{\Delta7}
 \newcommand{\chsize}{}% set to \large inside the form grid
 % Struts: row heights inside the form grid (empty outside it)
 \newcommand{\chstrut}{}\newcommand{\melstrut}{}\newcommand{\altstrut}{}
 \newcommand{\ch}[2]{{\chsize\chstrut\mathversion{bold}$\mathrm{#1}^{#2}$}}
 \RequirePackage{etoolbox}\robustify{\ch}
 % Alternative (secondary) changes: smaller, grey, not bold
-% \alt{\ch{V}{7}/\ch{ii}{}\; \ch{ii}{-7}}
+% \alt{\ch{V}{7}/\ch{ii}{}\; \ch{ii}{7}}
 \newcommand{\altch}[2]{$\mathrm{#1}^{#2}$}
 \newcommand{\alt}[1]{\leavevmode{\footnotesize\color{black!55}\altstrut\let\ch\altch #1}}
 % Melody degrees: \mel{1\;2\;\flat3\;\hi{1}\;\lo{7}}

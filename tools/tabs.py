@@ -2,7 +2,8 @@
 """Generate guitar tabs for the pattern book.
 
 Reads every \\patterntab[key]{degrees} in patterns/*.tex and writes a TikZ tab
-to patterns/tabs/<pattern>-<n>.tex, plus patterns/tabs/list.tex (all patterns,
+to patterns/tabs/<pattern>-<n>.tex (and every \\tunetab in tunes/<name>/practice.tex
+to tunes/<name>/tabs/tab-<n>.tex), plus patterns/tabs/list.tex (all patterns,
 used by patternbook.tex). Degrees: [#|b]N with ' (octave up) or , (octave down);
 | is a bar line. Default reference key: G (1 = G on the 3rd string, open/fret 0).
 Chords above the tab: a token [ii-7] (Roman numeral and quality in ASCII: -7, 7, maj7,
@@ -138,6 +139,13 @@ def main():
         for i, m in enumerate(re.finditer(r"\\patterntab(?:\[(\w+)\])?\{([^}]*)\}", open(p).read()), 1):
             key = m.group(1) or "G"
             open(os.path.join(OUT, f"{pid}-{i}.tex"), "w").write(tikz(m.group(2), key))
+    # Tabs in a tune's own exercises: \tunetab in tunes/<name>/practice.tex
+    for p in sorted(glob.glob(os.path.join(ROOT, "tunes", "*", "practice.tex"))):
+        tabs = list(re.finditer(r"\\tunetab(?:\[(\w+)\])?\{([^}]*)\}", open(p).read()))
+        if not tabs: continue
+        d = os.path.join(os.path.dirname(p), "tabs"); os.makedirs(d, exist_ok=True)
+        for i, m in enumerate(tabs, 1):
+            open(os.path.join(d, f"tab-{i}.tex"), "w").write(tikz(m.group(2), m.group(1) or "G"))
     # Pattern book: one chapter per harmonic group (GROUPS order), patterns alphabetical
     # by title inside each group; plus an alphabetical index of all patterns.
     info = {}

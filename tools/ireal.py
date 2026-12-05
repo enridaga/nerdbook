@@ -81,7 +81,7 @@ def build(tune_dir, title, composer, style, key, main, alt, sections, exercises,
         prog = progression(k or key, main if which == "main" else alt_bars, sections)
         minor = "-" if (ireal_key or "").endswith("-") else ""
         k = (k + minor) if k else (ireal_key or key)
-        name = f"{title} ({label})"
+        name = f"{title} - {label} (Nerdbook)"
         fname = f"{title} - {label}.html"
         url = "irealbook://" + urllib.parse.quote(
             "=".join([name, composer, style, k, "n", prog]), safe="=")
@@ -89,7 +89,7 @@ def build(tune_dir, title, composer, style, key, main, alt, sections, exercises,
         charts.append("=".join([name, composer, "", style, k, "", "1r34LbKcu7" + scramble(prog), "", "0", "0"]))
         items.append((fname, desc))
     pl = f"{title} - Exercises"
-    url = "irealb://" + urllib.parse.quote("===".join(charts) + "===" + pl, safe="=")
+    url = "irealb://" + urllib.parse.quote("===".join(charts) + "===" + pl + " (Nerdbook)", safe="=")
     open(os.path.join(out, pl + ".html"), "w").write(
         _page(pl, f"{len(charts)} exercise charts as one iReal Pro playlist.", url, "Import playlist into iReal Pro"))
     items.append((pl + ".html", "Playlist with all the charts above."))

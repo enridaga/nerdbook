@@ -44,6 +44,7 @@ __pycache__/
 *.pyc
 forms.pdf
 patterns/tabs/
+technique/tabs/
 patternbook.pdf
 songs/
 site/

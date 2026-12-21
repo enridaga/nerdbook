@@ -8,6 +8,7 @@ printf '\\newcommand{\\docversion}{%s%s (%s)}\n\\newcommand{\\docdate}{%s}\n' \
 # iReal Pro files (ireal/*.html) and the per-tune box, derived from each tune's form.tex
 rm -f ireal/*.html
 python3 tools/form_ireal.py > /dev/null || { echo "Error in tools/form_ireal.py"; exit 1; }
+python3 tools/tech_ireal.py > /dev/null || { echo "Error in tools/tech_ireal.py"; exit 1; }
 
 # Tune sections (number notation with rhythm) from tunes/*/tune.ly, with LilyPond
 if command -v lilypond > /dev/null; then

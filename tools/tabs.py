@@ -158,6 +158,7 @@ GROUPS = [
 # Groups of the technique part (technique/*.tex), in order
 TECH_GROUPS = [
     ("scales-arpeggios", r"Scales and arpeggios"),
+    ("progressions", r"Scales over progressions"),
 ]
 
 def box_title(src, env):
